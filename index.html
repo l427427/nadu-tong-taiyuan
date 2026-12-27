@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>太原落地通 · 外地人来太原公共交通指南</title>
+<meta name="description" content="基于高德地图能力的外地人来太原公共交通指南：地铁1/2号线、太原南站、太原站、武宿机场接驳与一键导航">
+<style>
+:root{--ink:#221d1a;--sub:#6c625c;--bg:#f7f3ec;--card:#fffdf9;--line:#e5dcd0;--red:#b23a2e;--red-d:#8f2b22;--gold:#c6923a;--blue:#2b6cb0;--green:#2f7d57}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#2b211d 0%,#4a2c26 55%,#7a3b2e 100%);color:#fff;padding:38px 0 46px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-60px;top:-60px;width:320px;height:320px;border:1px solid rgba(255,255,255,.12);border-radius:50%;box-shadow:0 0 0 40px rgba(255,255,255,.03),0 0 0 90px rgba(255,255,255,.02)}
+.badge{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 12px;font-size:12px;letter-spacing:1px;color:#f3d9a8;margin-bottom:14px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.2;letter-spacing:1px;font-weight:800}
+h1 em{font-style:normal;color:#f3c47a}
+.lead{margin-top:12px;max-width:680px;color:#e8ddd6;font-size:15px}
+.meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.meta span{font-size:12px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:6px}
+section{padding:34px 0 0}
+h2{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+h2:before{content:"";width:4px;height:20px;background:var(--red);border-radius:2px}
+.sub{font-size:13px;color:var(--sub);margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(60,40,20,.04)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.pill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;transition:.15s}
+.pill:hover{border-color:var(--red);color:var(--red)}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+label{display:block;font-size:12px;color:var(--sub);margin-bottom:5px;font-weight:600}
+select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:14px}
+.btn{border:0;background:var(--red);color:#fff;border-radius:9px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--red-d)}
+.btn-ghost{display:inline-block;background:#fff;color:var(--red);border:1px solid var(--red);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:600;text-decoration:none}
+.btn-ghost:hover{background:#fdf0ed}
+.result{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px;display:none}
+.result.show{display:block}
+.route-title{font-size:17px;font-weight:800;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font-size:12px;padding:3px 9px;border-radius:6px;background:#f3ece2;color:#5b4b3c}
+.chip.b{background:#e6f0fb;color:var(--blue)}
+.chip.g{background:#e5f4ec;color:var(--green)}
+.steps{list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 28px;font-size:14px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.tip{margin-top:10px;background:#fdf5e6;border-left:3px solid var(--gold);padding:9px 12px;font-size:13px;color:#6b5224;border-radius:0 8px 8px 0}
+.map-box{position:relative;height:360px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eceae4}
+#amap{width:100%;height:100%}
+.map-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px;background:linear-gradient(135deg,#eae5dc,#f5f1e9)}
+.map-fallback h3{font-size:17px}
+.map-fallback p{font-size:13px;color:var(--sub);max-width:460px}
+.keybar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.keybar input{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.keybar button{background:#3c322d}
+.key-note{font-size:12px;color:var(--sub);margin-top:8px}
+.metro{overflow-x:auto}
+.metro svg{display:block;min-width:760px;width:100%;height:auto}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.fact b{display:block;font-size:15px;margin-bottom:6px;color:var(--red)}
+.fact p{font-size:13px;color:#4d443e}
+.spots{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.spot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.spot h3{font-size:16px}
+.spot p{font-size:13px;color:#4d443e;flex:1}
+.spot a{align-self:flex-start}
+footer{margin-top:40px;background:#2b211d;color:#c9bdb4;padding:26px 0;font-size:12px}
+footer b{color:#f3c47a}
+footer p+p{margin-top:6px}
+@media(max-width:680px){.form{grid-template-columns:1fr}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="badge">高德千舆 · 空间智能开放平台 · 探图者大赛 V2</div>
+<h1>太原<em>落地通</em></h1>
+<p class="lead">外地人来太原的公共交通指南。落地不迷路：从太原南站、太原站、武宿机场、客运西站出发，一键查地铁换乘、公交接驳与高德导航。</p>
+<div class="meta"><span>地铁 1 / 2 号线换乘</span><span>四大枢纽全覆盖</span><span>高德地图 URI 一键导航</span><span>支持高德 JS API 内嵌地图</span></div>
+</div>
+</header>
+<main class="wrap">
+<section>
+<h2>落地路线速查</h2>
+<p class="sub">选「抵达枢纽 + 要去的地方」，直接给出公共交通走法与高德导航入口。</p>
+<div class="card">
+<div class="pill-row" id="hubPills"></div>
+<div class="form">
+<div><label for="dest">目的地</label><select id="dest"></select></div>
+<div><label for="mode">出行偏好</label><select id="mode"><option value="metro">公共交通优先（地铁+公交）</option><option value="taxi">省事优先（打车/网约车）</option></select></div>
+<button class="btn" id="go">生成路线</button>
+</div>
+<div class="result" id="result"></div>
+</div>
+</section>
+<section>
+<h2>高德地图可视化</h2>
+<p class="sub">填入高德 Web 端 JS API Key 即可启用内嵌交互地图；不填也能用下方高德一键导航深链。</p>
+<div class="map-box">
+<div id="amap"></div>
+<div class="map-fallback" id="fallback">
+<h3>太原公共交通关键点位</h3>
+<p>本作品已接入高德地图 URI API，任意点位均可一键调起高德地图导航；配置 JS API Key 后，此处将显示可拖拽、可缩放的太原枢纽与景点地图。</p>
+<a class="btn-ghost" href="https://uri.amap.com/search?keyword=太原南站&city=太原&src=taiyuan-transit&coordinate=gaode&callnative=0" target="_blank">在高德地图中查看太原南站 →</a>
+</div>
+</div>
+<div class="keybar">
+<input id="keyInput" placeholder="粘贴高德 JS API Key（可选，仅保存在当前浏览器）" autocomplete="off">
+<button class="btn" id="keyBtn">加载高德地图</button>
+</div>
+<p class="key-note">高德地图 JS API 需在 <a href="https://console.amap.com/" target="_blank">高德开放平台控制台</a> 创建 Web 端应用并启用「JavaScript API」服务。</p>
+</section>
+<section>
+<h2>两条地铁看懂太原</h2>
+<p class="sub">1 号线东西向贯通四大枢纽，2 号线南北向穿城，两线在大南门站站内换乘、无需出闸。</p>
+<div class="card metro">
+<svg viewBox="0 0 920 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="太原地铁1号线与2号线换乘示意图">
+<rect width="920" height="250" fill="#fffdf9"/>
+<text x="24" y="30" font-size="13" fill="#6c625c" font-weight="700">示意图 · 非按比例绘制</text>
+<line x1="40" y1="110" x2="880" y2="110" stroke="#b23a2e" stroke-width="7" stroke-linecap="round"/>
+<circle cx="40" cy="110" r="7" fill="#b23a2e"/><circle cx="880" cy="110" r="7" fill="#b23a2e"/>
+<text x="40" y="92" font-size="12" fill="#b23a2e" font-weight="700">河龙湾</text>
+<text x="880" y="92" font-size="12" text-anchor="end" fill="#b23a2e" font-weight="700">武宿1号2号航站楼</text>
+<circle cx="165" cy="110" r="5" fill="#fff" stroke="#b23a2e" stroke-width="3"/><text x="165" y="140" font-size="11" text-anchor="middle" fill="#4d443e">客运西站</text>
+<circle cx="330" cy="110" r="5" fill="#fff" stroke="#b23a2e" stroke-width="3"/><text x="330" y="140" font-size="11" text-anchor="middle" fill="#4d443e">下元</text>
+<circle cx="450" cy="110" r="11" fill="#fff" stroke="#2b6cb0" stroke-width="5"/><text x="450" y="145" font-size="12" text-anchor="middle" fill="#2b6cb0" font-weight="800">大南门 · 换乘</text>
+<circle cx="545" cy="110" r="5" fill="#fff" stroke="#b23a2e" stroke-width="3"/><text x="545" y="140" font-size="11" text-anchor="middle" fill="#4d443e">五一广场</text>
+<circle cx="605" cy="110" r="5" fill="#fff" stroke="#b23a2e" stroke-width="3"/><text x="605" y="140" font-size="11" text-anchor="middle" fill="#4d443e">太原站</text>
+<circle cx="720" cy="110" r="7" fill="#fff" stroke="#b23a2e" stroke-width="4"/><text x="720" y="140" font-size="12" text-anchor="middle" fill="#b23a2e" font-weight="700">太原南站</text>
+<text x="430" y="76" font-size="11" fill="#b23a2e" font-weight="700">1号线（东西向 · 24站）</text>
+<line x1="450" y1="42" x2="450" y2="215" stroke="#2b6cb0" stroke-width="7" stroke-linecap="round"/>
+<circle cx="450" cy="42" r="6" fill="#2b6cb0"/><circle cx="450" cy="215" r="6" fill="#2b6cb0"/>
+<text x="466" y="46" font-size="12" fill="#2b6cb0" font-weight="700">尖草坪</text>
+<text x="466" y="219" font-size="12" fill="#2b6cb0" font-weight="700">西桥</text>
+<text x="466" y="185" font-size="11" fill="#4d443e">府西街 · 开化寺街（柳巷）</text>
+<text x="466" y="203" font-size="11" fill="#4d443e">南内环 · 长风街</text>
+<rect x="24" y="224" width="872" height="18" rx="4" fill="#f7f3ec"/>
+<text x="36" y="237" font-size="11" fill="#6c625c">运营约 6:00–22:50 · 起步 2 元 / 5 公里 · 全程刷脸或乘车码 · 服务热线 0351-96369</text>
+</svg>
+</div>
+</section>
+<section>
+<h2>落地 6 条硬知识</h2>
+<p class="sub">本地人默认你知道、外地人最容易踩坑的事。</p>
+<div class="facts">
+<div class="fact"><b>01 · 机场不用打车进城</b><p>地铁 1 号线直达「武宿1号2号航站楼站」，出站步行约 5–6 分钟到 T1/T2；往市区约 51 分钟到河龙湾方向，大南门换 2 号线。</p></div>
+<div class="fact"><b>02 · 太原站有两个广场</b><p>1 号线设「太原站西广场站」「太原站东广场站」两站；买票、约车前先确认从哪个广场进出，别跑反。</p></div>
+<div class="fact"><b>03 · 末班车别卡点</b><p>1 号线双向首班约 6:00、末班约 22:00–22:51（各站不同），晚航班落地优先网约车；换乘留意大南门两线末班时刻。</p></div>
+<div class="fact"><b>04 · 乘车码通用</b><p>支付宝/微信搜「太原地铁」「太原公交」开通乘车码；地铁闸机支持刷脸，公交支持扫码，备少量零钱更稳。</p></div>
+<div class="fact"><b>05 · 冬季体感更冷</b><p>太原冬季干冷、风大，出站到换乘步行距离要加衣；室内供暖足，建议洋葱式穿法。</p></div>
+<div class="fact"><b>06 · 打车定位写清楚</b><p>枢纽网约车常在固定上车区，按站内指引走；定位时写「太原南站东广场/西广场」「武宿机场T2到达层」避免绕行。</p></div>
+</div>
+</section>
+<section>
+<h2>热门目的地 · 一键高德导航</h2>
+<p class="sub">点击直接调起高德地图，路线与实时公交以高德为准。</p>
+<div class="spots" id="spots"></div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<p><b>数据来源</b>：太原轨道交通集团有限公司 1 号线开通公告、太原市人民政府公开信息、高德地图开放平台 URI API / JS API。</p>
+<p>公交与地铁时刻会随运营调整变化，出行前请以高德地图实时查询与车站公告为准。本页为探图者大赛 V2 参赛作品《太原落地通》。</p>
+</div>
+</footer>
+<script>
+const hubs=[
+ {id:"south",name:"太原南站",pos:"112.5566,37.8058",kw:"太原南站",line:"1号线"},
+ {id:"station",name:"太原站",pos:"112.5513,37.8705",kw:"太原站",line:"1号线"},
+ {id:"airport",name:"武宿国际机场",pos:"112.6289,37.7460",kw:"太原武宿国际机场T2航站楼",line:"1号线终点"},
+ {id:"west",name:"客运西站",pos:"112.4860,37.8710",kw:"太原汽车客运西站",line:"1号线"}
+];
+const dests=[
+ {id:"liuxiang",name:"钟楼街 · 柳巷（老城商圈）",pos:"112.5520,37.8615",kw:"钟楼街",metro:"大南门",min:20,taxi:20,taxiFee:"约 20–35 元"},
+ {id:"wuyi",name:"五一广场",pos:"112.5580,37.8640",kw:"五一广场",metro:"五一广场",min:18,taxi:18,taxiFee:"约 20–30 元"},
+ {id:"museum",name:"山西博物院",pos:"112.5436,37.9047",kw:"山西博物院",metro:"大南门换2号线至府西街后步行/公交",min:45,taxi:30,taxiFee:"约 30–45 元"},
+ {id:"jinci",name:"晋祠博物馆",pos:"112.4430,37.7040",kw:"晋祠博物馆",metro:"1号线至下元换公交 856/308 路方向",min:80,taxi:55,taxiFee:"约 70–100 元"},
+ {id:"shuangta",name:"双塔寺（永祚寺）",pos:"112.5730,37.8450",kw:"永祚寺",metro:"1号线至双塔站后步行/短驳",min:35,taxi:25,taxiFee:"约 25–40 元"},
+ {id:"changfeng",name:"长风商务区 · 汾河公园",pos:"112.5450,37.8220",kw:"长风商务区",metro:"大南门换2号线至长风街",min:38,taxi:25,taxiFee:"约 25–40 元"}
+];
+const amapLink=(name,kw,pos)=>`https://uri.amap.com/navigation?to=${pos},${encodeURIComponent(name)}&mode=bus&policy=1&src=taiyuan-transit&coordinate=gaode&callnative=0`;
+const amapSearch=kw=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=太原&src=taiyuan-transit&coordinate=gaode&callnative=0`;
+let hubId="south";
+const $=id=>document.getElementById(id);
+function renderHubs(){ $("hubPills").innerHTML=hubs.map(h=>`<button class="pill ${h.id===hubId?'on':''}" data-hub="${h.id}">${h.name}</button>`).join("");
+ $("hubPills").querySelectorAll(".pill").forEach(b=>b.onclick=()=>{hubId=b.dataset.hub;renderHubs();renderRoute();});
+}
+function renderDestSelect(){ $("dest").innerHTML=dests.map(d=>`<option value="${d.id}">${d.name}</option>`).join(""); }
+function lineToHub(hub){return `${hub.name}接入地铁 1 号线，进站后按目的地选择方向。`;}
+function renderRoute(){
+ const h=hubs.find(x=>x.id===hubId), d=dests.find(x=>x.id===$("dest").value), taxi=$("mode").value==="taxi";
+ const busLink=amapLink(d.name,d.kw,d.pos);
+ let html=`<div class="route-title">${h.name} → ${d.name}</div>`;
+ if(taxi){
+  html+=`<div class="chips"><span class="chip g">约 ${d.taxi} 分钟</span><span class="chip">${d.taxiFee}</span><span class="chip b">高德实时计价</span></div>
+  <ol class="steps"><li>在${h.name}按站内「网约车 / 出租车」指示牌前往固定上车区。</li><li>高德地图输入目的地「${d.kw}」，选择实时路况最优路线。</li><li>晚高峰（17:30–19:30）与降雪天预留 15–20 分钟冗余。</li></ol>`;
+ }else{
+  const via=d.id==="liuxiang"||d.id==="wuyi" ? `${d.metro}站下车即达` : d.metro;
+  html+=`<div class="chips"><span class="chip b">地铁 1 号线</span><span class="chip">约 ${d.min} 分钟</span><span class="chip">票价约 2–5 元</span><span class="chip g">不堵车</span></div>
+  <ol class="steps"><li>${lineToHub(h)}</li><li>乘 1 号线至 <b>${via}</b>${d.id==="south"?"":""}。</li><li>${d.id==="jinci"||d.id==="museum"||d.id==="shuangta"?"按站外指引换乘公交或步行短驳，具体线路以高德实时公交为准。":"出站后步行前往，老城街区建议跟着高德步行导航走。"}</li></ol>`;
+ }
+ html+=`<div class="tip">实时班次、拥堵与末班车以高德地图为准；拖大件行李或 22:00 后抵达建议选「省事优先」。</div>
+ <div style="margin-top:12px"><a class="btn-ghost" href="${busLink}" target="_blank">用高德地图导航到「${d.kw}」 →</a></div>`;
+ const r=$("result");r.innerHTML=html;r.classList.add("show");
+}
+function renderSpots(){ $("spots").innerHTML=dests.map(d=>`<div class="spot"><h3>${d.name}</h3><p>公共交通：${d.metro}</p><a class="btn-ghost" href="${amapSearch(d.kw)}" target="_blank">高德查看位置 →</a></div>`).join(""); }
+let map=null;
+function loadAmap(key){
+ if(!key)return;
+ const s=document.createElement("script");
+ s.src=`https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(key)}`;
+ s.onload=()=>{
+  $("fallback").style.display="none";
+  map=new AMap.Map("amap",{zoom:11,center:[112.545,37.835],viewMode:"2D"});
+  const all=[...hubs,...dests];
+  all.forEach(p=>{
+   const isHub=hubs.includes(p);
+   new AMap.Marker({map,position:p.pos.split(",").map(Number),title:p.name,label:{content:isHub?"枢纽":"景点",direction:"top"}});
+   new AMap.InfoWindow({content:`<b>${p.name}</b>`,offset:new AMap.Pixel(0,-24)});
+  });
+  new AMap.Polyline({map,path:[[112.486,37.871],[112.545,37.861],[112.552,37.8705],[112.5566,37.8058],[112.6289,37.746]],strokeColor:"#b23a2e",strokeWeight:5});
+  map.setFitView();
+ };
+ s.onerror=()=>{ $("fallback").style.display="flex"; };
+ document.head.appendChild(s);
+}
+$("keyBtn").onclick=()=>{const k=$("keyInput").value.trim();if(!k){alert("请先填写高德 Web 端 JS API Key");return;}if(map){map.destroy();map=null;}loadAmap(k);};
+$("go").onclick=renderRoute;
+$("mode").onchange=renderRoute;
+$("dest").onchange=renderRoute;
+renderHubs();renderDestSelect();renderSpots();renderRoute();
+</script>
+</body>
+</html>
