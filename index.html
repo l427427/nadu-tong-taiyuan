@@ -70,6 +70,23 @@ footer{margin-top:40px;background:#2b211d;color:#c9bdb4;padding:26px 0;font-size
 footer b{color:#f3c47a}
 footer p+p{margin-top:6px}
 @media(max-width:680px){.form{grid-template-columns:1fr}.btn{width:100%}}
+.ticket{display:none}
+@media print{
+ @page{size:80mm auto;margin:4mm}
+ body{background:#fff;color:#000}
+ header,main,footer{display:none!important}
+ .ticket{display:block!important;width:72mm;margin:0 auto;font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:#000;font-size:11px;line-height:1.55}
+ .ticket .tk-head{text-align:center;border-bottom:1px dashed #333;padding-bottom:6px;margin-bottom:8px}
+ .ticket .tk-brand{font-size:16px;font-weight:800;letter-spacing:1px}
+ .ticket .tk-sub{font-size:10px;color:#444;margin-top:2px}
+ .ticket .tk-route{font-size:14px;font-weight:800;margin:6px 0;border:1px solid #333;padding:5px 6px;text-align:center}
+ .ticket .tk-label{font-weight:800;border-left:3px solid #000;padding-left:5px;margin:8px 0 3px;font-size:11px}
+ .ticket ol{margin:0;padding-left:18px}
+ .ticket li{margin-bottom:3px}
+ .ticket .tk-care{background:#f4f4f4;border:1px dashed #666;padding:6px;margin-top:8px;font-size:10px}
+ .ticket .tk-foot{text-align:center;border-top:1px dashed #333;margin-top:8px;padding-top:6px;font-size:10px}
+ .ticket .tk-url{word-break:break-all;font-size:9px;color:#333;margin-top:4px}
+}
 </style>
 </head>
 <body>
@@ -158,6 +175,7 @@ footer p+p{margin-top:6px}
 <p class="sub">点击直接调起高德地图，路线与实时公交以高德为准。</p>
 <div class="spots" id="spots"></div>
 </section>
+<div class="ticket" id="ticket"></div>
 </main>
 <footer>
 <div class="wrap">
@@ -202,8 +220,23 @@ function renderRoute(){
   <ol class="steps"><li>${lineToHub(h)}</li><li>乘 1 号线至 <b>${via}</b>${d.id==="south"?"":""}。</li><li>${d.id==="jinci"||d.id==="museum"||d.id==="shuangta"?"按站外指引换乘公交或步行短驳，具体线路以高德实时公交为准。":"出站后步行前往，老城街区建议跟着高德步行导航走。"}</li></ol>`;
  }
  html+=`<div class="tip">实时班次、拥堵与末班车以高德地图为准；拖大件行李或 22:00 后抵达建议选「省事优先」。</div>
- <div style="margin-top:12px"><a class="btn-ghost" href="${busLink}" target="_blank">用高德地图导航到「${d.kw}」 →</a></div>`;
+ <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn-ghost" href="${busLink}" target="_blank">用高德地图导航到「${d.kw}」 →</a><button class="btn-ghost" id="printTicket">打印出行小票</button></div>`;
  const r=$("result");r.innerHTML=html;r.classList.add("show");
+ $("printTicket").onclick=()=>buildTicket(h,d,taxi,busLink);
+}
+function buildTicket(h,d,taxi,busLink){
+ const steps=[...document.querySelectorAll("#result .steps li")].map(li=>`<li>${li.textContent}</li>`).join("");
+ const time=taxi?`约 ${d.taxi} 分钟`:`约 ${d.min} 分钟`;
+ $("ticket").innerHTML=`<div class="tk-head"><div class="tk-brand">哪都通 · 太原落地通</div><div class="tk-sub">高铁站旅客出行小票 · 免费取用</div></div>
+ <div class="tk-route">${h.name} → ${d.name}</div>
+ <div class="tk-label">推荐走法（${taxi?"打车":"公共交通"} · ${time}）</div>
+ <ol>${steps}</ol>
+ <div class="tk-label">给第一次来太原的你</div>
+ <div class="tk-care">太原冬季干冷风大，出站记得加件外套；22:00 后地铁陆续收班，晚到请优先打车。地铁闸机支持刷脸与支付宝/微信乘车码，备少量零钱更安心。大件行李不赶时间就坐地铁，不堵车。地铁服务热线 0351-96369。</div>
+ <div class="tk-label">高德实时导航（手机打开可查实时公交）</div>
+ <div class="tk-url">${busLink}</div>
+ <div class="tk-foot">太原欢迎您 · 祝您一路顺利<br>实时班次与票价以高德地图及车站公告为准</div>`;
+ window.print();
 }
 function renderSpots(){ $("spots").innerHTML=dests.map(d=>`<div class="spot"><h3>${d.name}</h3><p>公共交通：${d.metro}</p><a class="btn-ghost" href="${amapSearch(d.kw)}" target="_blank">高德查看位置 →</a></div>`).join(""); }
 let map=null;
